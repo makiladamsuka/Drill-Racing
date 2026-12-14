@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VoxStudio — 3D &amp; 2.5D Sprite-Stack Viewer</title>
+<style>
+  :root {
+    --bg: #0f1219;
+    --panel: #161b26;
+    --panel-2: #1d2433;
+    --border: #2a3347;
+    --text: #e6ecf7;
+    --muted: #8b98b1;
+    --accent: #38bdf8;
+    --accent-2: #f472b6;
+    --ok: #34d399;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+  }
+  .app {
+    display: grid;
+    grid-template-columns: 290px 1fr;
+    height: 100vh;
+  }
+  .sidebar {
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .brand {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand h1 {
+    margin: 0; font-size: 16px; font-weight: 700; letter-spacing: 0.4px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .live-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11px; padding: 3px 8px; border-radius: 999px;
+    background: rgba(52, 211, 153, 0.12); color: var(--ok);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+  }
+  .live-pill.offline {
+    background: rgba(139, 152, 177, 0.12); color: var(--muted);
+    border-color: var(--border);
+  }
+  .dot {
+    width: 7px; height: 7px; border-radius: 50%; background: currentColor;
+  }
+  .section {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-title {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px;
+    color: var(--muted); margin: 0 0 8px 0; font-weight: 600;
+  }
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 13px; margin-bottom: 6px;
+  }
+  .models-list {
+    flex: 1; overflow-y: auto; padding: 10px 14px;
+  }
+  .subject-group {
+    margin-bottom: 14px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+  }
+  .subject-name {
+    font-size: 13px; font-weight: 600; margin-bottom: 8px;
+    word-break: break-word;
+  }
+  .version-pills {
+    display: flex; flex-wrap: wrap; gap: 6px;
+  }
+  .pill-btn {
+    background: var(--panel); color: var(--text);
+    border: 1px solid var(--border); border-radius: 6px;
+    padding: 4px 9px; font-size: 12px; cursor: pointer;
+    transition: all 0.12s ease;
+  }
+  .pill-btn:hover { border-color: var(--accent); }
+  .pill-btn.active {
+    background: var(--accent); color: #09111d;
+    border-color: var(--accent); font-weight: 700;
+  }
+  .pill-btn.final { border-color: rgba(244, 114, 182, 0.55); }
+  .pill-btn.final.active {
+    background: var(--accent-2); border-color: var(--accent-2); color: #160913;
+  }
+  .main {
+    display: flex; flex-direction: column; position: relative; overflow: hidden;
+  }
+  .toolbar {
+    height: 48px; background: var(--panel); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 14px; gap: 10px; flex-wrap: wrap;
+  }
+  .tabs {
+    display: flex; gap: 6px;
+  }
+  .btn {
+    background: var(--panel-2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 6px;
+    padding: 6px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn.active {
+    background: var(--accent); color: #09111d; border-color: var(--accent);
+  }
+  .btn.primary {
+    background: linear-gradient(90deg, var(--accent), #60a5fa);
+    color: #09111d; border: none;
+  }
+  .toolbar-right {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .viewport {
+    position: relative; flex: 1; overflow: hidden;
+  }
+  canvas {
+    position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  }
+  .hud {
+    position: absolute; left: 14px; bottom: 14px;
+    background: rgba(15, 18, 25, 0.8); backdrop-filter: blur(6px);
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 12px; font-size: 12px; color: var(--muted);
+    pointer-events: none;
+  }
+  .hud strong { color: var(--text); }
+  .stack-controls {
+    position: absolute; right: 14px; top: 14px; width: 220px;
+    background: rgba(22, 27, 38, 0.9); backdrop-filter: blur(6px);
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px 12px; font-size: 12px; display: none;
+  }
+  .stack-controls.visible { display: block; }
+  .slider-row { margin-bottom: 8px; }
+  .slider-row label {
+    display: flex; justify-content: space-between; color: var(--muted); margin-bottom: 2px;
+  }
+  .slider-row input[type="range"] { width: 100%; }
+  .drop-overlay {
+    position: absolute; inset: 10px; border: 2px dashed var(--accent);
+    border-radius: 12px; background: rgba(56, 189, 248, 0.08);
+    display: none; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 700; color: var(--accent);
+    pointer-events: none; z-index: 20;
+  }
+  .drop-overlay.visible { display: flex; }
+  .empty-state {
+    color: var(--muted); font-size: 12px; line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <h1>VoxStudio</h1>
+      <span id="livePill" class="live-pill offline"><span class="dot"></span><span id="liveText">Connecting</span></span>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Live Loop</div>
+      <label class="toggle-row">
+        <span>Auto-follow latest .vox</span>
+        <input type="checkbox" id="autoFollow" checked />
+      </label>
+      <div class="toggle-row" style="margin-bottom:0">
+        <span id="modelMeta" style="font-size:12px;color:var(--muted)">No model loaded</span>
+      </div>
+    </div>
+
+    <div class="models-list" id="modelsList">
+      <div class="empty-state">
+        Waiting for <code>.vox</code> files in <code>assets/vox/</code> or <code>assets/previews/versions/</code>.<br/><br/>
+        You can also drag &amp; drop any <code>.vox</code> file into the viewport.
+      </div>
+    </div>
+
+    <div class="section" style="border-top:1px solid var(--border);border-bottom:none">
+      <button class="btn" style="width:100%" id="pickFileBtn">Open Local .vox File…</button>
+      <input type="file" id="fileInput" accept=".vox" style="display:none" />
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="toolbar">
+      <div class="tabs">
+        <button class="btn active" id="tab3d">3D Voxel Orbit</button>
+        <button class="btn" id="tabStack">2.5D Sprite-Stack</button>
+      </div>
+      <div class="toolbar-right">
+        <button class="btn" id="themeBtn">Theme: Neon Dark</button>
+        <button class="btn" id="resetCamBtn">Reset Camera</button>
+        <button class="btn primary" id="exportSlicesBtn">Download Godot PNG Slices</button>
+      </div>
+    </div>
+
+    <div class="viewport" id="viewport">
+      <canvas id="glCanvas"></canvas>
+      <canvas id="stackCanvas" style="display:none"></canvas>
+
+      <div class="stack-controls" id="stackControls">
+        <div class="slider-row">
+          <label><span>Slice Offset</span><span id="valOffset">1.5 px</span></label>
+          <input type="range" id="sliceOffset" min="0.4" max="3.5" step="0.1" value="1.5" />
+        </div>
+        <div class="slider-row">
+          <label><span>Zoom</span><span id="valZoom">4.0x</span></label>
+          <input type="range" id="stackZoom" min="1.5" max="10" step="0.5" value="4.0" />
+        </div>
+        <div class="slider-row">
+          <label><span>Spin Speed</span><span id="valSpeed">0.8</span></label>
+          <input type="range" id="spinSpeed" min="0" max="3" step="0.1" value="0.8" />
+        </div>
+        <label class="toggle-row" style="margin-bottom:0">
+          <span>Auto-spin</span>
+          <input type="checkbox" id="autoSpin" checked />
+        </label>
+      </div>
+
+      <div class="hud" id="hud">
+        <strong>Drag</strong> orbit · <strong>Right-drag / Shift+drag</strong> pan · <strong>Scroll</strong> zoom
+      </div>
+      <div class="drop-overlay" id="dropOverlay">Drop .vox file to inspect</div>
+    </div>
+  </main>
+</div>
+
+<script>
+(() => {
+  // ---------------- .vox Binary Parser ----------------
+  function parseVox(buffer) {
+    const view = new DataView(buffer);
+    const magic = String.fromCharCode(view.getUint8(0), view.getUint8(1), view.getUint8(2), view.getUint8(3));
+    if (magic !== "VOX ") throw new Error("Invalid .vox header");
+    let off = 8; // skip VOX + version
+    const readId = (o) => String.fromCharCode(view.getUint8(o), view.getUint8(o+1), view.getUint8(o+2), view.getUint8(o+3));
+    if (readId(off) !== "MAIN") throw new Error("Missing MAIN chunk");
+    const mainContent = view.getUint32(off + 4, true);
+    const mainChildren = view.getUint32(off + 8, true);
+    off += 12 + mainContent;
+    const end = Math.min(buffer.byteLength, off + mainChildren);
+
+    let sx = 0, sy = 0, sz = 0;
+    let voxels = [];
+    const palette = new Uint8Array(256 * 4);
+    for (let i = 1; i < 256; i++) {
+      palette[i * 4] = (i * 53) & 255;
+      palette[i * 4 + 1] = (i * 97) & 255;
+      palette[i * 4 + 2] = (i * 193) & 255;
+      palette[i * 4 + 3] = 255;
+    }
+
+    while (off + 12 <= end) {
+      const id = readId(off);
+      const contentSize = view.getUint32(off + 4, true);
+      const childrenSize = view.getUint32(off + 8, true);
+      const cStart = off + 12;
+      if (id === "SIZE" && contentSize >= 12) {
+        sx = view.getUint32(cStart, true);
+        sy = view.getUint32(cStart + 4, true);
+        sz = view.getUint32(cStart + 8, true);
+      } else if (id === "XYZI" && contentSize >= 4) {
+        const count = view.getUint32(cStart, true);
+        voxels = new Array(count);
+        let p = cStart + 4;
+        for (let i = 0; i < count; i++, p += 4) {
+          voxels[i] = [
+            view.getUint8(p),
+            view.getUint8(p + 1),
+            view.getUint8(p + 2),
+            view.getUint8(p + 3),
+          ];
+        }
+      } else if (id === "RGBA" && contentSize >= 1024) {
+        for (let i = 0; i < 255; i++) {
+          const base = (i + 1) * 4;
+          const src = cStart + i * 4;
+          palette[base] = view.getUint8(src);
+          palette[base + 1] = view.getUint8(src + 1);
+          palette[base + 2] = view.getUint8(src + 2);
+          palette[base + 3] = view.getUint8(src + 3);
+        }
+      }
+      off = cStart + contentSize + childrenSize;
+    }
+    return { sx, sy, sz, voxels, palette };
+  }
+
+  // ---------------- WebGL 3D Voxel Renderer ----------------
+  const glCanvas = document.getElementById("glCanvas");
+  const gl = glCanvas.getContext("webgl", { antialias: true });
+  const stackCanvas = document.getElementById("stackCanvas");
+  const sctx = stackCanvas.getContext("2d");
+
+  let program, aPos, aNorm, aCol, uProj, uView, uLightDir;
+  let vbo = null;
+  let vertCount = 0;
+  let gridVbo = null;
+  let gridCount = 0;
+
+  function initGL() {
+    if (!gl) return;
+    const vs = `
+      attribute vec3 aPos;
+      attribute vec3 aNorm;
+      attribute vec3 aCol;
+      uniform mat4 uProj;
+      uniform mat4 uView;
+      varying vec3 vNorm;
+      varying vec3 vCol;
+      void main() {
+        vNorm = aNorm;
+        vCol = aCol;
+        gl_Position = uProj * uView * vec4(aPos, 1.0);
+      }
+    `;
+    const fs = `
+      precision mediump float;
+      uniform vec3 uLightDir;
+      varying vec3 vNorm;
+      varying vec3 vCol;
+      void main() {
+        float diff = max(dot(normalize(vNorm), normalize(uLightDir)), 0.0);
+        float fill = max(dot(normalize(vNorm), vec3(0.4, -0.5, 0.3)), 0.0) * 0.18;
+        float shade = 0.56 + 0.42 * diff + fill;
+        gl_FragColor = vec4(min(vCol * shade, vec3(1.0)), 1.0);
+      }
+    `;
+    const compile = (type, src) => {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      return sh;
+    };
+    program = gl.createProgram();
+    gl.attachShader(program, compile(gl.VERTEX_SHADER, vs));
+    gl.attachShader(program, compile(gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(program);
+    gl.useProgram(program);
+
+    aPos = gl.getAttribLocation(program, "aPos");
+    aNorm = gl.getAttribLocation(program, "aNorm");
+    aCol = gl.getAttribLocation(program, "aCol");
+    uProj = gl.getUniformLocation(program, "uProj");
+    uView = gl.getUniformLocation(program, "uView");
+    uLightDir = gl.getUniformLocation(program, "uLightDir");
+
+    vbo = gl.createBuffer();
+    gridVbo = gl.createBuffer();
+    gl.enable(gl.DEPTH_TEST);
+    gl.enable(gl.CULL_FACE);
+    gl.cullFace(gl.BACK);
+  }
+  initGL();
+
+  // Camera state (preserved across live reloads of same subject)
+  const cam = {
+    yaw: -0.75,
+    pitch: 0.38,
+    dist: 135,
+    tx: 0, ty: 0, tz: 0,
+  };
+  let darkTheme = true;
+  let activeMode = "3d"; // '3d' | 'stack'
+  let currentModel = null; // parsed {sx, sy, sz, voxels, palette}
+  let currentRelpath = null;
+  let currentSubject = null;
+  let currentMtime = 0;
+  let sliceCanvases = [];
+  let stackAngle = -0.6;
+
+  function buildExposedMesh(model) {
+    const { sx, sy, sz, voxels, palette } = model;
+    const grid = new Uint8Array(sx * sy * sz);
+    for (let i = 0; i < voxels.length; i++) {
+      const [x, y, z, c] = voxels[i];
+      if (x < sx && y < sy && z < sz) {
+        grid[(z * sy + y) * sx + x] = c;
+      }
+    }
+    const at = (x, y, z) => {
+      if (x < 0 || x >= sx || y < 0 || y >= sy || z < 0 || z >= sz) return 0;
+      return grid[(z * sy + y) * sx + x];
+    };
+
+    const cx = sx * 0.5, cy = sy * 0.5, cz = sz * 0.5;
+    // Outward faces in CCW order (X=right, Y=forward, Z=up)
+    const faces = [
+      { d: [1,0,0],  n: [1,0,0],  v: [[1,0,0],[1,1,0],[1,1,1],[1,0,1]] },
+      { d: [-1,0,0], n: [-1,0,0], v: [[0,1,0],[0,0,0],[0,0,1],[0,1,1]] },
+      { d: [0,1,0],  n: [0,1,0],  v: [[1,1,0],[0,1,0],[0,1,1],[1,1,1]] },
+      { d: [0,-1,0], n: [0,-1,0], v: [[0,0,0],[1,0,0],[1,0,1],[0,0,1]] },
+      { d: [0,0,1],  n: [0,0,1],  v: [[0,0,1],[1,0,1],[1,1,1],[0,1,1]] },
+      { d: [0,0,-1], n: [0,0,-1], v: [[0,1,0],[1,1,0],[1,0,0],[0,0,0]] },
+    ];
+
+    const data = [];
+    for (let i = 0; i < voxels.length; i++) {
+      const [x, y, z, c] = voxels[i];
+      const base = c * 4;
+      const r = palette[base] / 255;
+      const g = palette[base + 1] / 255;
+      const b = palette[base + 2] / 255;
+      for (let f = 0; f < 6; f++) {
+        const fc = faces[f];
+        if (at(x + fc.d[0], y + fc.d[1], z + fc.d[2]) !== 0) continue;
+        const p = fc.v;
+        const n = fc.n;
+        const tri = [0, 1, 2, 0, 2, 3];
+        for (let t = 0; t < 6; t++) {
+          const corner = p[tri[t]];
+          data.push(
+            x + corner[0] - cx,
+            y + corner[1] - cy,
+            z + corner[2] - cz,
+            n[0], n[1], n[2],
+            r, g, b
+          );
+        }
+      }
+    }
+
+    const arr = new Float32Array(data);
+    vertCount = arr.length / 9;
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW);
+
+    // Ground grid below z = -cz
+    const gz = -cz - 0.05;
+    const extent = Math.max(sx, sy) * 0.9;
+    const step = 10;
+    const gverts = [];
+    const gc = darkTheme ? [0.18, 0.23, 0.33] : [0.76, 0.80, 0.86];
+    for (let t = -Math.ceil(extent / step) * step; t <= extent; t += step) {
+      gverts.push(-extent, t, gz, 0,0,1, ...gc, extent, t, gz, 0,0,1, ...gc);
+      gverts.push(t, -extent, gz, 0,0,1, ...gc, t, extent, gz, 0,0,1, ...gc);
+    }
+    const garr = new Float32Array(gverts);
+    gridCount = garr.length / 9;
+    gl.bindBuffer(gl.ARRAY_BUFFER, gridVbo);
+    gl.bufferData(gl.ARRAY_BUFFER, garr, gl.STATIC_DRAW);
+  }
+
+  function buildSliceCanvases(model) {
+    const { sx, sy, sz, voxels, palette } = model;
+    sliceCanvases = [];
+    const imgDatas = [];
+    for (let z = 0; z < sz; z++) {
+      const c = document.createElement("canvas");
+      c.width = sx;
+      c.height = sy;
+      const ctx = c.getContext("2d");
+      sliceCanvases.push(c);
+      imgDatas.push(ctx.createImageData(sx, sy));
+    }
+    for (let i = 0; i < voxels.length; i++) {
+      const [x, y, z, col] = voxels[i];
+      if (x >= sx || y >= sy || z >= sz) continue;
+      const img = imgDatas[z].data;
+      const py = sy - 1 - y;
+      const off = (py * sx + x) * 4;
+      const pb = col * 4;
+      img[off] = palette[pb];
+      img[off + 1] = palette[pb + 1];
+      img[off + 2] = palette[pb + 2];
+      img[off + 3] = palette[pb + 3];
+    }
+    for (let z = 0; z < sz; z++) {
+      sliceCanvases[z].getContext("2d").putImageData(imgDatas[z], 0, 0);
+    }
+  }
+
+  function subjectKey(filename) {
+    return filename.replace(/_v\d+\.vox$/i, "").replace(/\.vox$/i, "");
+  }
+
+  function loadVoxBuffer(buffer, label, relpath = null, mtime = 0) {
+    const parsed = parseVox(buffer);
+    const subj = subjectKey(label);
+    const isNewSubject = subj !== currentSubject;
+    currentModel = parsed;
+    currentRelpath = relpath;
+    currentSubject = subj;
+    currentMtime = mtime;
+
+    buildExposedMesh(parsed);
+    buildSliceCanvases(parsed);
+
+    if (isNewSubject) {
+      resetCamera();
+    }
+    document.getElementById("modelMeta").textContent =
+      `${label} · ${parsed.sx}×${parsed.sy}×${parsed.sz} · ${parsed.voxels.length.toLocaleString()} vox`;
+  }
+
+  function resetCamera() {
+    if (!currentModel) return;
+    const span = Math.max(currentModel.sx, currentModel.sy, currentModel.sz);
+    cam.yaw = -0.72;
+    cam.pitch = 0.36;
+    cam.dist = span * 1.45;
+    cam.tx = 0; cam.ty = 0; cam.tz = 0;
+  }
+
+  // Matrix math (column-major for WebGL)
+  function perspective(fovRad, aspect, near, far) {
+    const f = 1.0 / Math.tan(fovRad / 2);
+    const nf = 1 / (near - far);
+    return new Float32Array([
+      f / aspect, 0, 0, 0,
+      0, f, 0, 0,
+      0, 0, (far + near) * nf, -1,
+      0, 0, 2 * far * near * nf, 0,
+    ]);
+  }
+  function lookAt(eye, target, up) {
+    const sub = (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
+    const norm = (a) => { const l = Math.hypot(a[0],a[1],a[2])||1; return [a[0]/l,a[1]/l,a[2]/l]; };
+    const cross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+    const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+    const z = norm(sub(eye, target));
+    const x = norm(cross(up, z));
+    const y = cross(z, x);
+    return new Float32Array([
+      x[0], y[0], z[0], 0,
+      x[1], y[1], z[1], 0,
+      x[2], y[2], z[2], 0,
+      -dot(x, eye), -dot(y, eye), -dot(z, eye), 1,
+    ]);
+  }
+
+  function resizeCanvases() {
+    const vp = document.getElementById("viewport");
+    const dpr = window.devicePixelRatio || 1;
+    const w = Math.max(1, Math.floor(vp.clientWidth * dpr));
+    const h = Math.max(1, Math.floor(vp.clientHeight * dpr));
+    if (glCanvas.width !== w || glCanvas.height !== h) {
+      glCanvas.width = w; glCanvas.height = h;
+      stackCanvas.width = w; stackCanvas.height = h;
+    }
+  }
+
+  let lastTime = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+    resizeCanvases();
+
+    if (activeMode === "3d" && gl) {
+      gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+      if (darkTheme) gl.clearColor(0.06, 0.075, 0.11, 1.0);
+      else gl.clearColor(0.91, 0.93, 0.95, 1.0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+      const aspect = glCanvas.width / Math.max(1, glCanvas.height);
+      const proj = perspective(0.68, aspect, 0.5, 2000);
+      const cp = Math.cos(cam.pitch);
+      const eye = [
+        cam.tx + cam.dist * cp * Math.cos(cam.yaw),
+        cam.ty + cam.dist * cp * Math.sin(cam.yaw),
+        cam.tz + cam.dist * Math.sin(cam.pitch),
+      ];
+      const view = lookAt(eye, [cam.tx, cam.ty, cam.tz], [0, 0, 1]);
+
+      gl.useProgram(program);
+      gl.uniformMatrix4fv(uProj, false, proj);
+      gl.uniformMatrix4fv(uView, false, view);
+      gl.uniform3f(uLightDir, -0.45, 0.55, 0.78);
+
+      const stride = 36;
+      const bindBuf = (buf) => {
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.enableVertexAttribArray(aPos);
+        gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, stride, 0);
+        gl.enableVertexAttribArray(aNorm);
+        gl.vertexAttribPointer(aNorm, 3, gl.FLOAT, false, stride, 12);
+        gl.enableVertexAttribArray(aCol);
+        gl.vertexAttribPointer(aCol, 3, gl.FLOAT, false, stride, 24);
+      };
+
+      if (gridCount > 0) {
+        bindBuf(gridVbo);
+        gl.drawArrays(gl.LINES, 0, gridCount);
+      }
+      if (vertCount > 0) {
+        bindBuf(vbo);
+        gl.drawArrays(gl.TRIANGLES, 0, vertCount);
+      }
+    } else if (activeMode === "stack") {
+      const w = stackCanvas.width, h = stackCanvas.height;
+      sctx.imageSmoothingEnabled = false;
+      sctx.fillStyle = darkTheme ? "#121620" : "#e6ebf2";
+      sctx.fillRect(0, 0, w, h);
+
+      if (sliceCanvases.length > 0) {
+        if (document.getElementById("autoSpin").checked) {
+          stackAngle += dt * parseFloat(document.getElementById("spinSpeed").value);
+        }
+        const offsetPx = parseFloat(document.getElementById("sliceOffset").value);
+        const zoom = parseFloat(document.getElementById("stackZoom").value) * (window.devicePixelRatio || 1);
+        const cx = w * 0.5;
+        const cy = h * 0.5 + (sliceCanvases.length * offsetPx * zoom) * 0.25;
+
+        // Subtle shadow under slice 0
+        sctx.save();
+        sctx.translate(cx, cy + 4 * zoom);
+        sctx.rotate(stackAngle);
+        sctx.fillStyle = "rgba(0,0,0,0.28)";
+        sctx.fillRect(-currentModel.sx * 0.5 * zoom, -currentModel.sy * 0.5 * zoom, currentModel.sx * zoom, currentModel.sy * zoom);
+        sctx.restore();
+
+        for (let z = 0; z < sliceCanvases.length; z++) {
+          sctx.save();
+          sctx.translate(cx, cy - z * offsetPx * zoom);
+          sctx.rotate(stackAngle);
+          sctx.drawImage(
+            sliceCanvases[z],
+            -currentModel.sx * 0.5 * zoom,
+            -currentModel.sy * 0.5 * zoom,
+            currentModel.sx * zoom,
+            currentModel.sy * zoom
+          );
+          sctx.restore();
+        }
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  // ---------------- Pointer Controls ----------------
+  const vp = document.getElementById("viewport");
+  let dragging = false, panning = false, lx = 0, ly = 0;
+  vp.addEventListener("contextmenu", (e) => e.preventDefault());
+  vp.addEventListener("mousedown", (e) => {
+    dragging = true;
+    panning = (e.button === 2 || e.shiftKey);
+    lx = e.clientX; ly = e.clientY;
+  });
+  window.addEventListener("mouseup", () => { dragging = false; });
+  window.addEventListener("mousemove", (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - lx;
+    const dy = e.clientY - ly;
+    lx = e.clientX; ly = e.clientY;
+    if (activeMode === "stack") {
+      stackAngle += dx * 0.01;
+      return;
+    }
+    if (panning) {
+      const scale = cam.dist * 0.0014;
+      const rx = -Math.sin(cam.yaw), ry = Math.cos(cam.yaw);
+      cam.tx -= rx * dx * scale;
+      cam.ty -= ry * dx * scale;
+      cam.tz += dy * scale;
+    } else {
+      cam.yaw -= dx * 0.008;
+      cam.pitch = Math.max(-1.45, Math.min(1.45, cam.pitch + dy * 0.008));
+    }
+  });
+  vp.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    if (activeMode === "stack") {
+      const el = document.getElementById("stackZoom");
+      el.value = Math.max(1.5, Math.min(10, parseFloat(el.value) - e.deltaY * 0.005)).toFixed(1);
+      document.getElementById("valZoom").textContent = `${el.value}x`;
+      return;
+    }
+    cam.dist = Math.max(15, Math.min(800, cam.dist * (1 + e.deltaY * 0.0012)));
+  }, { passive: false });
+
+  // ---------------- UI & Tabs ----------------
+  document.getElementById("tab3d").onclick = () => {
+    activeMode = "3d";
+    glCanvas.style.display = "block";
+    stackCanvas.style.display = "none";
+    document.getElementById("tab3d").classList.add("active");
+    document.getElementById("tabStack").classList.remove("active");
+    document.getElementById("stackControls").classList.remove("visible");
+    document.getElementById("hud").innerHTML = "<strong>Drag</strong> orbit · <strong>Right-drag / Shift+drag</strong> pan · <strong>Scroll</strong> zoom";
+  };
+  document.getElementById("tabStack").onclick = () => {
+    activeMode = "stack";
+    glCanvas.style.display = "none";
+    stackCanvas.style.display = "block";
+    document.getElementById("tabStack").classList.add("active");
+    document.getElementById("tab3d").classList.remove("active");
+    document.getElementById("stackControls").classList.add("visible");
+    document.getElementById("hud").innerHTML = "<strong>2.5D Sprite-Stack Preview</strong> · Drag to rotate · Scroll to zoom";
+  };
+  document.getElementById("themeBtn").onclick = (e) => {
+    darkTheme = !darkTheme;
+    e.target.textContent = darkTheme ? "Theme: Neon Dark" : "Theme: Studio Light";
+    if (currentModel) buildExposedMesh(currentModel);
+  };
+  document.getElementById("resetCamBtn").onclick = resetCamera;
+
+  ["sliceOffset", "stackZoom", "spinSpeed"].forEach((id) => {
+    document.getElementById(id).oninput = (e) => {
+      if (id === "sliceOffset") document.getElementById("valOffset").textContent = `${e.target.value} px`;
+      if (id === "stackZoom") document.getElementById("valZoom").textContent = `${e.target.value}x`;
+      if (id === "spinSpeed") document.getElementById("valSpeed").textContent = e.target.value;
+    };
+  });
+
+  // Export Godot PNG slices (server route if available, otherwise client-side Canvas)
+  document.getElementById("exportSlicesBtn").onclick = () => {
+    if (!currentModel) return;
+    if (currentRelpath) {
+      window.location.href = `/api/export_slices?file=${encodeURIComponent(currentRelpath)}`;
+      return;
+    }
+    const { sx, sy, sz } = currentModel;
+    const out = document.createElement("canvas");
+    out.width = sx * sz;
+    out.height = sy;
+    const ctx = out.getContext("2d");
+    for (let z = 0; z < sz; z++) {
+      ctx.drawImage(sliceCanvases[z], z * sx, 0);
+    }
+    const a = document.createElement("a");
+    a.download = `${currentSubject || "model"}_slices.png`;
+    a.href = out.toDataURL("image/png");
+    a.click();
+  };
+
+  // Drag & drop + file picker
+  const dropOverlay = document.getElementById("dropOverlay");
+  vp.addEventListener("dragover", (e) => { e.preventDefault(); dropOverlay.classList.add("visible"); });
+  vp.addEventListener("dragleave", () => dropOverlay.classList.remove("visible"));
+  vp.addEventListener("drop", async (e) => {
+    e.preventDefault();
+    dropOverlay.classList.remove("visible");
+    const file = e.dataTransfer.files[0];
+    if (file && file.name.toLowerCase().endsWith(".vox")) {
+      document.getElementById("autoFollow").checked = false;
+      loadVoxBuffer(await file.arrayBuffer(), file.name);
+    }
+  });
+  document.getElementById("pickFileBtn").onclick = () => document.getElementById("fileInput").click();
+  document.getElementById("fileInput").onchange = async (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      document.getElementById("autoFollow").checked = false;
+      loadVoxBuffer(await file.arrayBuffer(), file.name);
+    }
+  };
+
+  // ---------------- Live Server Polling & Version History ----------------
+  async function fetchModel(item) {
+    const res = await fetch(`/vox/${encodeURI(item.relpath)}`, { cache: "no-store" });
+    if (!res.ok) return;
+    loadVoxBuffer(await res.arrayBuffer(), item.name, item.relpath, item.mtime);
+  }
+
+  function renderModelsList(models) {
+    const container = document.getElementById("modelsList");
+    if (!models || models.length === 0) return;
+
+    const groups = new Map();
+    for (const m of models) {
+      const key = subjectKey(m.name);
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(m);
+    }
+
+    container.innerHTML = "";
+    for (const [subj, items] of groups.entries()) {
+      // Sort versions ascending (v1, v2, ..., Final) inside each group
+      items.sort((a, b) => {
+        if (a.group !== b.group) return a.group === "version" ? -1 : 1;
+        const va = (a.name.match(/_v(\d+)\.vox$/i) || [0, 0])[1];
+        const vb = (b.name.match(/_v(\d+)\.vox$/i) || [0, 0])[1];
+        return Number(va) - Number(vb);
+      });
+
+      const card = document.createElement("div");
+      card.className = "subject-group";
+      const title = document.createElement("div");
+      title.className = "subject-name";
+      title.textContent = subj;
+      card.appendChild(title);
+
+      const pills = document.createElement("div");
+      pills.className = "version-pills";
+      for (const item of items) {
+        const btn = document.createElement("button");
+        btn.className = "pill-btn" + (item.group === "final" ? " final" : "") + (item.relpath === currentRelpath ? " active" : "");
+        const vm = item.name.match(/_v(\d+)\.vox$/i);
+        btn.textContent = item.group === "final" ? "Final" : (vm ? `v${vm[1]}` : item.name);
+        btn.title = item.relpath;
+        btn.onclick = () => {
+          // Selecting a specific version pauses auto-follow only if it isn't the newest overall
+          const newest = models[0];
+          document.getElementById("autoFollow").checked = (item.relpath === newest.relpath);
+          fetchModel(item).then(() => renderModelsList(models));
+        };
+        pills.appendChild(btn);
+      }
+      card.appendChild(pills);
+      container.appendChild(card);
+    }
+  }
+
+  async function pollServer() {
+    const pill = document.getElementById("livePill");
+    const liveText = document.getElementById("liveText");
+    try {
+      const res = await fetch("/api/models", { cache: "no-store" });
+      if (!res.ok) throw new Error("bad status");
+      const data = await res.json();
+      pill.classList.remove("offline");
+      liveText.textContent = "Live";
+
+      const models = data.models || [];
+      if (models.length > 0) {
+        const newest = models[0];
+        const autoFollow = document.getElementById("autoFollow").checked;
+        if (!currentModel || (autoFollow && (newest.relpath !== currentRelpath || newest.mtime !== currentMtime))) {
+          await fetchModel(newest);
+        }
+        renderModelsList(models);
+      }
+    } catch {
+      pill.classList.add("offline");
+      liveText.textContent = "Offline";
+    }
+  }
+
+  pollServer();
+  setInterval(pollServer, 1200);
+})();
+</script>
+</body>
+</html>
