@@ -16,7 +16,7 @@ Convert multiple reference views of **any subject** (vehicles, props, buildings)
 ## Resolution Presets
 Always stay within MagicaVoxel's `126 x 126 x 126` classic single-model limit unless asked otherwise:
 - **Prop** (`hydrant`, `streetlamp`, `mailbox`, `cone`): `24 x 24 x 32` (`VoxelCanvas.from_preset("prop", palette)`)
-- **Vehicle** (`cars`, `cruisers`, `vans`): `60 x 124 x 38` (`VoxelCanvas.from_preset("vehicle", palette)`)
+- **Vehicle** (`cars`, `cruisers`, `vans`): `60 x 114 x 38` (`VoxelCanvas.from_preset("vehicle", palette)`) — keep the front bonnet compact (`~25–27%` of total car length, windshield cowl starting right over the rear edge of the front wheel arch) so cars never look stretched in front.
 - **Building**: `80 x 80 x 100` (`VoxelCanvas.from_preset("building", palette)`)
 - Custom override: `VoxelCanvas(sx, sy, sz, palette)`
 

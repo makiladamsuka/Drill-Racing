@@ -17,7 +17,7 @@ from vox_io import write_vox
 # All presets stay within MagicaVoxel's 126x126x126 classic single-model limit.
 PRESETS: Dict[str, Tuple[int, int, int]] = {
     "prop": (24, 24, 32),
-    "vehicle": (60, 124, 38),
+    "vehicle": (60, 114, 38),
     "building": (80, 80, 100),
 }
 
