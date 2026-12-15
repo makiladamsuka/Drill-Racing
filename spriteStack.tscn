@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://cqld5wu2sp50r"]
+
+[ext_resource type="Texture2D" uid="uid://cmrqs252jkf87" path="res://assets/sprites/bmw_m2_g87_zandvoort_slices.png" id="1_k7ye8"]
+
+[node name="Sprite2D" type="Sprite2D" unique_id=474426263]
+texture = ExtResource("1_k7ye8")
+hframes = 38
