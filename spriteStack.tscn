@@ -1,7 +1,11 @@
 [gd_scene format=3 uid="uid://cqld5wu2sp50r"]
 
-[ext_resource type="Texture2D" uid="uid://cmrqs252jkf87" path="res://assets/sprites/bmw_m2_g87_zandvoort_slices.png" id="1_k7ye8"]
+[ext_resource type="Texture2D" uid="uid://6texfovr4tt1" path="res://assets/sprites/mclaren_f1_pink_slices.png" id="1_xmamo"]
+[ext_resource type="Script" uid="uid://cgqrssgla5ffe" path="res://sprite_stack.gd" id="2_xmamo"]
 
 [node name="Sprite2D" type="Sprite2D" unique_id=474426263]
-texture = ExtResource("1_k7ye8")
+self_modulate = Color(1, 1, 1, 0)
+texture_filter = 1
+texture = ExtResource("1_xmamo")
 hframes = 38
+script = ExtResource("2_xmamo")
