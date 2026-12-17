@@ -1,5 +1,5 @@
 @tool
-extends Sprite2D
+extends Sprite3D
 
 @export var show_sprites: bool = false:
 	set(value):
@@ -12,10 +12,17 @@ extends Sprite2D
 			clear_sprites()
 
 @export var rotate_sprites: bool = false
+@export var slice_offset: float = 0.05:
+	set(value):
+		slice_offset = value
+		if is_inside_tree() and (show_sprites or not Engine.is_editor_hint()):
+			render_sprites()
 
 
 func _ready() -> void:
-	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	axis = Vector3.AXIS_Y
+	texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	frame = 0
 	if not Engine.is_editor_hint() or show_sprites:
 		render_sprites()
 
@@ -23,15 +30,8 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if rotate_sprites and Engine.is_editor_hint():
 		for child in get_children():
-			if child is Sprite2D:
-				child.rotation += delta
-	elif get_parent() is Node2D:
-		# Keep stack offset pointing straight up the screen while slices match parent heading
-		var parent_rot := (get_parent() as Node2D).global_rotation
-		global_rotation = 0.0
-		for child in get_children():
-			if child is Sprite2D:
-				child.rotation = parent_rot
+			if child is Sprite3D:
+				child.rotation.y += delta
 
 
 func clear_sprites() -> void:
@@ -44,12 +44,16 @@ func render_sprites() -> void:
 	clear_sprites()
 	if texture == null or hframes <= 0:
 		return
-	self_modulate.a = 0.0  # Hides parent texture without hiding children
-	for i in range(hframes):
-		var next_sprite := Sprite2D.new()
+	axis = Vector3.AXIS_Y
+	texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	frame = 0
+	for i in range(1, hframes):
+		var next_sprite := Sprite3D.new()
 		next_sprite.texture = texture
 		next_sprite.hframes = hframes
 		next_sprite.frame = i
-		next_sprite.position = Vector2(0, -i)
-		next_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		next_sprite.axis = Vector3.AXIS_Y
+		next_sprite.pixel_size = pixel_size
+		next_sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		next_sprite.position = Vector3(0.0, i * slice_offset, 0.0)
 		add_child(next_sprite)

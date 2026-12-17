@@ -3,14 +3,14 @@
 [ext_resource type="PackedScene" uid="uid://cqld5wu2sp50r" path="res://spriteStack.tscn" id="1_7822p"]
 [ext_resource type="Script" uid="uid://1xm1xjwy5rr7" path="res://car.gd" id="1_uoj53"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_24jkt"]
-size = Vector2(48, 100)
+[sub_resource type="BoxShape3D" id="BoxShape3D_24jkt"]
+size = Vector3(2.4, 1.5, 5.2)
 
-[node name="CharacterBody2D" type="CharacterBody2D" unique_id=1573533469]
-position = Vector2(576, 324)
+[node name="CharacterBody3D" type="CharacterBody3D" unique_id=1573533469]
 script = ExtResource("1_uoj53")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1862069793]
-shape = SubResource("RectangleShape2D_24jkt")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1862069793]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("BoxShape3D_24jkt")
 
-[node name="Sprite2D" parent="." unique_id=474426263 instance=ExtResource("1_7822p")]
+[node name="Sprite3D" parent="." unique_id=474426263 instance=ExtResource("1_7822p")]

@@ -1,11 +1,13 @@
 [gd_scene format=3 uid="uid://cqld5wu2sp50r"]
 
-[ext_resource type="Texture2D" uid="uid://6texfovr4tt1" path="res://assets/sprites/mclaren_f1_pink_slices.png" id="1_xmamo"]
+[ext_resource type="Texture2D" uid="uid://btc5gx4xy0pli" path="res://assets/sprites/porsche_911_custom_slices.png" id="1_xmamo"]
 [ext_resource type="Script" uid="uid://cgqrssgla5ffe" path="res://sprite_stack.gd" id="2_xmamo"]
 
-[node name="Sprite2D" type="Sprite2D" unique_id=474426263]
-self_modulate = Color(1, 1, 1, 0)
-texture_filter = 1
+[node name="Sprite3D" type="Sprite3D" unique_id=474426263]
+pixel_size = 0.05
+axis = 1
+texture_filter = 0
 texture = ExtResource("1_xmamo")
 hframes = 38
 script = ExtResource("2_xmamo")
+show_sprites = true
