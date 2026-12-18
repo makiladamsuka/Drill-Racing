@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://diphah7esyjdd"
+path="res://.godot/imported/police_crown_vic.obj-b83ff49f31c1ec6855219af9719d6a6a.mesh"
+
+[deps]
+
+files=["res://.godot/imported/police_crown_vic.obj-b83ff49f31c1ec6855219af9719d6a6a.mesh"]
+
+source_file="res://assets/models/vehicles/police_crown_vic.obj"
+dest_files=["res://.godot/imported/police_crown_vic.obj-b83ff49f31c1ec6855219af9719d6a6a.mesh", "res://.godot/imported/police_crown_vic.obj-b83ff49f31c1ec6855219af9719d6a6a.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

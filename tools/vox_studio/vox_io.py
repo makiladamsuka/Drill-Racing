@@ -180,12 +180,16 @@ def export_godot_slices(vox_path: str, out_png_path: str) -> Tuple[int, int, int
     return width, height, sz
 
 
-def finalize_asset(subject: str, version_vox_path: str, project_root: str = ".") -> Tuple[str, str]:
-    """Promote a version .vox to assets/vox/<subject>.vox and export Godot PNG slices."""
-    final_vox = os.path.join(project_root, "assets", "vox", f"{subject}.vox")
-    final_slices = os.path.join(project_root, "assets", "sprites", f"{subject}_slices.png")
-    os.makedirs(os.path.dirname(final_vox), exist_ok=True)
-    os.makedirs(os.path.dirname(final_slices), exist_ok=True)
+def finalize_asset(
+    subject: str, version_vox_path: str, project_root: str = ".", category: str = ""
+) -> Tuple[str, str]:
+    """Promote a version .vox to assets/vox/[category/]<subject>.vox and export Godot PNG slices."""
+    vox_dir = os.path.join(project_root, "assets", "vox", category) if category else os.path.join(project_root, "assets", "vox")
+    spr_dir = os.path.join(project_root, "assets", "sprites", category) if category else os.path.join(project_root, "assets", "sprites")
+    final_vox = os.path.join(vox_dir, f"{subject}.vox")
+    final_slices = os.path.join(spr_dir, f"{subject}_slices.png")
+    os.makedirs(vox_dir, exist_ok=True)
+    os.makedirs(spr_dir, exist_ok=True)
 
     if os.path.abspath(version_vox_path) != os.path.abspath(final_vox):
         shutil.copy2(version_vox_path, final_vox)
@@ -204,6 +208,7 @@ def main() -> None:
     p_fin = sub.add_parser("finalize", help="Promote version .vox and export Godot PNG slices")
     p_fin.add_argument("subject", help="Asset subject name (e.g. bmw_m2_g87_zandvoort)")
     p_fin.add_argument("version_vox", help="Path to accepted version .vox file")
+    p_fin.add_argument("--category", default="", help="Optional category subfolder (vehicles, trees, buildings, props)")
     p_fin.add_argument("--root", default=".", help="Project root directory")
 
     args = parser.parse_args()
@@ -211,7 +216,7 @@ def main() -> None:
         w, h, n = export_godot_slices(args.in_vox, args.out_png)
         print(f"Exported {n} slices ({w}x{h}) to {args.out_png}")
     elif args.cmd == "finalize":
-        fv, fs = finalize_asset(args.subject, args.version_vox, args.root)
+        fv, fs = finalize_asset(args.subject, args.version_vox, args.root, args.category)
         print(f"Finalized:\n  VOX: {fv}\n  PNG: {fs}")
 
 

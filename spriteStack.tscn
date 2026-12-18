@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://cqld5wu2sp50r"]
 
-[ext_resource type="Texture2D" uid="uid://btc5gx4xy0pli" path="res://assets/sprites/porsche_911_custom_slices.png" id="1_xmamo"]
+[ext_resource type="Texture2D" uid="uid://br3yrl6hxy43f" path="res://assets/sprites/vehicles/porsche_911_custom_slices.png" id="1_xmamo"]
 [ext_resource type="Script" uid="uid://cgqrssgla5ffe" path="res://sprite_stack.gd" id="2_xmamo"]
 
 [node name="Sprite3D" type="Sprite3D" unique_id=474426263]

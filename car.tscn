@@ -1,10 +1,28 @@
 [gd_scene format=3 uid="uid://c2p7wgr8avv3u"]
 
-[ext_resource type="PackedScene" uid="uid://cqld5wu2sp50r" path="res://spriteStack.tscn" id="1_7822p"]
 [ext_resource type="Script" uid="uid://1xm1xjwy5rr7" path="res://car.gd" id="1_uoj53"]
+[ext_resource type="ArrayMesh" uid="uid://cj4wgtfmnmpv8" path="res://assets/models/vehicles/porsche_taycan_art.obj" id="2_uoj53"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_24jkt"]
 size = Vector3(2.4, 1.5, 5.2)
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_smoke"]
+direction = Vector3(0, 1, 0.35)
+spread = 35.0
+initial_velocity_min = 1.0
+initial_velocity_max = 2.8
+gravity = Vector3(0, 1.6, 0)
+scale_min = 0.55
+scale_max = 1.25
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_smoke"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.86, 0.89, 0.94, 0.65)
+
+[sub_resource type="BoxMesh" id="BoxMesh_smoke"]
+material = SubResource("StandardMaterial3D_smoke")
+size = Vector3(0.42, 0.42, 0.42)
 
 [node name="CharacterBody3D" type="CharacterBody3D" unique_id=1573533469]
 script = ExtResource("1_uoj53")
@@ -13,4 +31,24 @@ script = ExtResource("1_uoj53")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
 shape = SubResource("BoxShape3D_24jkt")
 
-[node name="Sprite3D" parent="." unique_id=474426263 instance=ExtResource("1_7822p")]
+[node name="VisualPivot" type="Node3D" parent="." unique_id=474426263]
+
+[node name="CarMesh" type="MeshInstance3D" parent="VisualPivot" unique_id=474426264]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+mesh = ExtResource("2_uoj53")
+
+[node name="LeftRearSmoke" type="GPUParticles3D" parent="." unique_id=184001001]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.2, 1.5)
+emitting = false
+amount = 90
+lifetime = 0.85
+process_material = SubResource("ParticleProcessMaterial_smoke")
+draw_pass_1 = SubResource("BoxMesh_smoke")
+
+[node name="RightRearSmoke" type="GPUParticles3D" parent="." unique_id=184001002]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.2, 1.5)
+emitting = false
+amount = 90
+lifetime = 0.85
+process_material = SubResource("ParticleProcessMaterial_smoke")
+draw_pass_1 = SubResource("BoxMesh_smoke")

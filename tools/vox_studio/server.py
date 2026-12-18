@@ -42,23 +42,24 @@ def _list_models(assets_dir: str) -> List[Dict]:
     for folder, group in scan_dirs:
         if not os.path.isdir(folder):
             continue
-        for fname in os.listdir(folder):
-            if not fname.lower().endswith(".vox"):
-                continue
-            full = os.path.join(folder, fname)
-            if not os.path.isfile(full):
-                continue
-            st = os.stat(full)
-            rel = os.path.relpath(os.path.realpath(full), real_assets).replace(os.sep, "/")
-            results.append(
-                {
-                    "name": fname,
-                    "relpath": rel,
-                    "group": group,
-                    "mtime": st.st_mtime,
-                    "size": st.st_size,
-                }
-            )
+        for root_dir, _, files in os.walk(folder):
+            for fname in files:
+                if not fname.lower().endswith(".vox"):
+                    continue
+                full = os.path.join(root_dir, fname)
+                if not os.path.isfile(full):
+                    continue
+                st = os.stat(full)
+                rel = os.path.relpath(os.path.realpath(full), real_assets).replace(os.sep, "/")
+                results.append(
+                    {
+                        "name": fname,
+                        "relpath": rel,
+                        "group": group,
+                        "mtime": st.st_mtime,
+                        "size": st.st_size,
+                    }
+                )
     results.sort(key=lambda item: item["mtime"], reverse=True)
     return results
 
