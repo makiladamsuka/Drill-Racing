@@ -8,6 +8,9 @@
 [ext_resource type="PackedScene" path="res://scenes/trees/tree_palm.tscn" id="7_gbfbk"]
 [ext_resource type="PackedScene" path="res://scenes/trees/tree_oak.tscn" id="8_gbfbk"]
 [ext_resource type="PackedScene" path="res://scenes/trees/cyber_sakura_tree.tscn" id="8_ioo17"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/building_central_mall.tscn" id="9_ic0uy"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/building_neo_pizza.tscn" id="10_k3n1d"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/building_neo_ramen.tscn" id="11_2o6r5"]
 
 [node name="World" type="Node3D" unique_id=620332930]
 
@@ -53,3 +56,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.994556, 9.536743e-07, -5.7
 
 [node name="TreeOak" parent="." unique_id=1642947480 instance=ExtResource("8_gbfbk")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.865316, 0, 9.751903)
+
+[node name="BuildingCentralMall" parent="." unique_id=1556260958 instance=ExtResource("9_ic0uy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.999414, -0.03925991, -8.868307)
+
+[node name="BuildingNeoPizza" parent="." unique_id=113693648 instance=ExtResource("10_k3n1d")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42.080273, 0.020475864, -5.1007385)
+
+[node name="BuildingNeoRamen" parent="." unique_id=2124336483 instance=ExtResource("11_2o6r5")]
+transform = Transform3D(0.015805854, 0, 0.99987507, 0, 1, 0, -0.99987507, 0, 0.015805854, -47.651115, 3.8146973e-06, 13.005634)
