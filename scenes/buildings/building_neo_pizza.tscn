@@ -1,16 +1,16 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://btsylejqxv0jm"]
 
-[ext_resource type="ArrayMesh" path="res://assets/models/buildings/building_neo_pizza.obj" id="1_mesh"]
+[ext_resource type="ArrayMesh" uid="uid://q81xu28s3g3q" path="res://assets/models/buildings/building_neo_pizza.obj" id="1_mesh"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_building"]
-size = Vector3(12.16, 15.36, 10.88)
+size = Vector3(9.096641, 15.36, 8.318877)
 
-[node name="BuildingNeoPizza" type="RigidBody3D"]
+[node name="BuildingNeoPizza" type="RigidBody3D" unique_id=1992234074]
 freeze = true
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 7.68, 0.32)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=77375095]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.68, 0.2)
 shape = SubResource("BoxShape3D_building")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1864518489]
 mesh = ExtResource("1_mesh")

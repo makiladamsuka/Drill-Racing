@@ -1,0 +1,30 @@
+[gd_scene format=3 uid="uid://c7xprusao2va0"]
+
+[ext_resource type="Script" uid="uid://bmjoh58me8x2v" path="res://node_3d.gd" id="1_a0kup"]
+[ext_resource type="Script" uid="uid://cohjubgtanbuj" path="res://camera_3d.gd" id="2_7yqgf"]
+[ext_resource type="PackedScene" uid="uid://c2p7wgr8avv3u" path="res://car.tscn" id="2_381vs"]
+[ext_resource type="PackedScene" uid="uid://btsylejqxv0jm" path="res://scenes/buildings/building_neo_pizza.tscn" id="3_7yqgf"]
+[ext_resource type="Texture2D" uid="uid://c08hurx3raurj" path="res://assets/sprites/roads/cyber_pavement_grey_white.jpg" id="4_381vs"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_eoxb4"]
+albedo_texture = ExtResource("4_381vs")
+
+[node name="Node3D" type="Node3D" unique_id=1500253598]
+script = ExtResource("1_a0kup")
+
+[node name="CharacterBody3D" parent="." unique_id=1573533469 instance=ExtResource("2_381vs")]
+transform = Transform3D(0.9993167, 0, 0.036959216, 0, 1, 0, -0.036959216, 0, 0.9993167, 0, 0.4041767, 11.185955)
+
+[node name="Camera3D" type="Camera3D" parent="CharacterBody3D" unique_id=316601960]
+transform = Transform3D(0.999461, -0.006736346, 0.032135695, -1.8626451e-09, 0.9787279, 0.20516284, -0.03283415, -0.20505226, 0.9782003, -0.07363412, 4.031375, 7.3358803)
+script = ExtResource("2_7yqgf")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1305673159]
+transform = Transform3D(1, 0, 0, 0, 0.8925514, 0.45094568, 0, -0.45094568, 0.8925514, 0, 11.7466955, 25.891685)
+
+[node name="CSGBox3D" type="CSGBox3D" parent="." unique_id=593794769]
+material_override = SubResource("StandardMaterial3D_eoxb4")
+use_collision = true
+size = Vector3(30, 0.1, 30)
+
+[node name="BuildingNeoPizza" parent="CSGBox3D" unique_id=1264136722 instance=ExtResource("3_7yqgf")]
