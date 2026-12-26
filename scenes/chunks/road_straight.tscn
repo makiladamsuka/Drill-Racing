@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/roads/road_straight.png" id="1_tex"]
+[ext_resource type="PackedScene" path="res://scenes/trees/cyber_cyan_tree.tscn" id="2_tree_a"]
+[ext_resource type="PackedScene" path="res://scenes/trees/cyber_pastel_sakura.tscn" id="3_tree_b"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ground"]
+size = Vector3(30, 1, 30)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_road"]
+albedo_texture = ExtResource("1_tex")
+texture_filter = 0
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
+material = SubResource("StandardMaterial3D_road")
+size = Vector2(30, 30)
+
+[node name="RoadStraight" type="Node3D"]
+
+[node name="Ground" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("BoxShape3D_ground")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("PlaneMesh_ground")
+
+[node name="SidewalkTreeNW" parent="." instance=ExtResource("2_tree_a")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.0, 0, -8.5)
+
+[node name="SidewalkTreeNE" parent="." instance=ExtResource("3_tree_b")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 13.0, 0, -8.5)
+
+[node name="SidewalkTreeSW" parent="." instance=ExtResource("3_tree_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -13.0, 0, 8.5)
+
+[node name="SidewalkTreeSE" parent="." instance=ExtResource("2_tree_a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13.0, 0, 8.5)

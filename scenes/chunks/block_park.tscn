@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/roads/block_park.png" id="1_tex"]
+[ext_resource type="PackedScene" path="res://scenes/trees/cyber_pastel_sakura.tscn" id="2_sakura_p"]
+[ext_resource type="PackedScene" path="res://scenes/trees/cyber_cyan_tree.tscn" id="3_cyan"]
+[ext_resource type="PackedScene" path="res://scenes/trees/cyber_willow_tree.tscn" id="4_willow"]
+[ext_resource type="PackedScene" path="res://scenes/trees/tree_palm.tscn" id="5_palm"]
+[ext_resource type="PackedScene" path="res://scenes/trees/cyber_sakura_tree.tscn" id="6_sakura"]
+[ext_resource type="PackedScene" path="res://scenes/trees/cyber_amber_bonsai.tscn" id="7_amber"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ground"]
+size = Vector3(30, 1, 30)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_road"]
+albedo_texture = ExtResource("1_tex")
+texture_filter = 0
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
+material = SubResource("StandardMaterial3D_road")
+size = Vector2(30, 30)
+
+[node name="BlockPark" type="Node3D"]
+
+[node name="Ground" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("BoxShape3D_ground")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("PlaneMesh_ground")
+
+[node name="ParkTreeNW1" parent="." instance=ExtResource("2_sakura_p")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 0, -9.5)
+
+[node name="ParkTreeNW2" parent="." instance=ExtResource("6_sakura")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.5, 0, -5.5)
+
+[node name="ParkTreeNE1" parent="." instance=ExtResource("3_cyan")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 9.5, 0, -9.5)
+
+[node name="ParkTreeNE2" parent="." instance=ExtResource("7_amber")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5.0, 0, -4.5)
+
+[node name="ParkTreeSW1" parent="." instance=ExtResource("4_willow")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -9.5, 0, 9.5)
+
+[node name="ParkTreeSW2" parent="." instance=ExtResource("5_palm")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -5.0, 0, 4.5)
+
+[node name="ParkTreeSE1" parent="." instance=ExtResource("5_palm")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 9.5, 0, 9.5)
+
+[node name="ParkTreeSE2" parent="." instance=ExtResource("2_sakura_p")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, 5.5)
+
+[node name="ParkTreeCenter" parent="." instance=ExtResource("3_cyan")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)

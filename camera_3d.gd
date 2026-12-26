@@ -3,9 +3,16 @@ extends Camera3D
 @export var target_path: NodePath
 @export var follow_smoothing: float = 8.0
 
+@export_group("Look-Ahead")
+@export var look_ahead_time: float = 0.25    # Seconds ahead of car velocity to shift camera
+@export var max_look_ahead: float = 8.0      # Max distance ahead in meters
+@export var look_ahead_smoothing: float = 5.0
+
 @export_group("Dynamic Zoom")
-@export var zoom_out_fov: float = 12.0       # Extra FOV when accelerating / at top speed
-@export var zoom_out_distance: float = 0.18  # Pull-back multiplier at top speed
+@export var idle_zoom_distance: float = 0.68 # Distance multiplier when idle/stopped (lower = closer)
+@export var zoom_out_distance: float = 0.22  # Extra pull-back multiplier at top speed
+@export var idle_fov_offset: float = -6.0    # Slightly tighter FOV when idle/slow
+@export var zoom_out_fov: float = 16.0       # Extra FOV when accelerating / at top speed
 @export var zoom_smoothing: float = 4.5
 
 @export_group("Jiggle & Shake")
@@ -19,6 +26,7 @@ var _base_fov: float
 var _base_rotation: Vector3
 var _prev_speed: float = 0.0
 var _prev_yaw: float = 0.0
+var _look_ahead: Vector3 = Vector3.ZERO
 var _shake_strength: float = 0.0
 var _time: float = 0.0
 
@@ -60,12 +68,17 @@ func _process(delta: float) -> void:
 	_prev_yaw = cur_yaw
 	var turn_amount := clampf(yaw_rate / 2.5, 0.0, 1.0)
 
-	# 1. Smoothly zoom out on acceleration/speed, zoom in on deceleration
-	var target_fov := _base_fov + zoom_out_fov * clampf(speed_ratio * 0.8 + accel_amount * 0.35, 0.0, 1.0)
+	# 1. Zoom in close when idle/slow; smoothly zoom out on acceleration/speed
+	var zoom_t := clampf(speed_ratio * 0.85 + accel_amount * 0.25, 0.0, 1.0)
+	var target_fov := _base_fov + lerpf(idle_fov_offset, zoom_out_fov, zoom_t)
 	fov = lerpf(fov, target_fov, 1.0 - exp(-zoom_smoothing * delta))
 
-	var dynamic_offset := _offset * (1.0 + speed_ratio * zoom_out_distance)
-	var desired_pos := _target.global_position + dynamic_offset
+	var dist_mult := lerpf(idle_zoom_distance, 1.0 + zoom_out_distance, speed_ratio)
+	var dynamic_offset := _offset * dist_mult
+	var desired_look_ahead := Vector3(vel.x, 0.0, vel.z) * look_ahead_time
+	desired_look_ahead = desired_look_ahead.limit_length(max_look_ahead)
+	_look_ahead = _look_ahead.lerp(desired_look_ahead, 1.0 - exp(-look_ahead_smoothing * delta))
+	var desired_pos := _target.global_position + _look_ahead + dynamic_offset
 	global_position = global_position.lerp(desired_pos, 1.0 - exp(-follow_smoothing * delta))
 
 	# 2. Acceleration rumble + turning jiggle + impact shake

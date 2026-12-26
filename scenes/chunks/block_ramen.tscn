@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/roads/block_fill.png" id="1_tex"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/building_neo_ramen.tscn" id="2_ramen"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/building_neo_pizza.tscn" id="3_pizza"]
+[ext_resource type="PackedScene" path="res://scenes/trees/cyber_amber_bonsai.tscn" id="4_tree_a"]
+[ext_resource type="PackedScene" path="res://scenes/trees/cyber_sakura_tree.tscn" id="5_tree_b"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ground"]
+size = Vector3(30, 1, 30)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_road"]
+albedo_texture = ExtResource("1_tex")
+texture_filter = 0
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
+material = SubResource("StandardMaterial3D_road")
+size = Vector2(30, 30)
+
+[node name="BlockRamen" type="Node3D"]
+
+[node name="Ground" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("BoxShape3D_ground")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("PlaneMesh_ground")
+
+[node name="BuildingRamenNW" parent="." instance=ExtResource("2_ramen")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -7.4, 0, -7.2)
+
+[node name="BuildingPizzaNE" parent="." instance=ExtResource("3_pizza")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 7.2, 0, -7.2)
+
+[node name="BuildingPizzaSW" parent="." instance=ExtResource("3_pizza")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, 0, 7.2)
+
+[node name="BuildingRamenSE" parent="." instance=ExtResource("2_ramen")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, 0, 7.2)
+
+[node name="TreeAlleyN" parent="." instance=ExtResource("4_tree_a")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -13.0)
+
+[node name="TreeAlleyS" parent="." instance=ExtResource("5_tree_b")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 13.0)
