@@ -10,6 +10,7 @@ size = Vector3(30, 1, 30)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_road"]
 albedo_texture = ExtResource("1_tex")
+roughness = 0.42
 texture_filter = 0
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_ground"]

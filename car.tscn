@@ -37,6 +37,38 @@ shape = SubResource("BoxShape3D_24jkt")
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 mesh = ExtResource("2_uoj53")
 
+[node name="LeftHeadlight" type="SpotLight3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 0.995396, 0.095846, 0, -0.095846, 0.995396, -0.72, 0.72, -2.45)
+light_color = Color(0.95, 0.98, 1, 1)
+light_energy = 28.0
+shadow_enabled = true
+spot_range = 70.0
+spot_attenuation = 0.65
+spot_angle = 38.0
+spot_angle_attenuation = 1.1
+
+[node name="RightHeadlight" type="SpotLight3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 0.995396, 0.095846, 0, -0.095846, 0.995396, 0.72, 0.72, -2.45)
+light_color = Color(0.95, 0.98, 1, 1)
+light_energy = 28.0
+shadow_enabled = true
+spot_range = 70.0
+spot_attenuation = 0.65
+spot_angle = 38.0
+spot_angle_attenuation = 1.1
+
+[node name="TaillightGlow" type="OmniLight3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 2.75)
+light_color = Color(1, 0.12, 0.18, 1)
+light_energy = 2.2
+omni_range = 6.5
+
+[node name="Underglow" type="OmniLight3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+light_color = Color(0.08, 0.85, 1, 1)
+light_energy = 1.2
+omni_range = 4.5
+
 [node name="LeftRearSmoke" type="GPUParticles3D" parent="." unique_id=184001001]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.2, 1.5)
 emitting = false

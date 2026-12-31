@@ -34,6 +34,7 @@ var _prev_forward_speed: float = 0.0
 @onready var _visual: Node3D = get_node_or_null("VisualPivot") as Node3D
 @onready var _left_smoke: GPUParticles3D = get_node_or_null("LeftRearSmoke") as GPUParticles3D
 @onready var _right_smoke: GPUParticles3D = get_node_or_null("RightRearSmoke") as GPUParticles3D
+@onready var _taillight: OmniLight3D = get_node_or_null("VisualPivot/TaillightGlow") as OmniLight3D
 
 
 func _physics_process(delta: float) -> void:
@@ -141,3 +142,9 @@ func _physics_process(delta: float) -> void:
 	if _right_smoke != null:
 		_right_smoke.emitting = show_smoke
 		_right_smoke.amount_ratio = smoke_density
+
+	# 7. Dynamic brake / drift taillight flare
+	if _taillight != null:
+		var braking_now := (forward_speed * throttle_input) < -0.5 or handbrake
+		var target_tail := 5.5 if braking_now else 2.0
+		_taillight.light_energy = lerpf(_taillight.light_energy, target_tail, 1.0 - exp(-12.0 * delta))
